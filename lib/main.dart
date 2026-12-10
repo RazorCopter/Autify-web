@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'theme/app_theme.dart';
+
 import 'pages/landing_page.dart';
 
 void main() {
@@ -15,7 +15,14 @@ class AutifyWebApp extends StatelessWidget {
     return MaterialApp(
       title: 'Autify — Analisi Dati per Autismo',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
+      theme: ThemeData(
+        useMaterial3: true,
+        fontFamily: 'InterLocal',
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xff87d8cf),
+          brightness: Brightness.dark,
+        ),
+      ),
       home: const LandingPage(),
     );
   }

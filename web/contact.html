@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Modulo demo Autify</title>
+  <link rel="stylesheet" href="contact.css">
+  <script src="contact.js" defer></script>
+</head>
+<body>
+  <form id="demo" method="post" action="./api/contact">
+    <div class="row">
+      <label>Nome
+        <input name="name" autocomplete="name" maxlength="100" required>
+      </label>
+      <label>Email di lavoro
+        <input name="email" type="email" autocomplete="email" maxlength="254" required>
+      </label>
+    </div>
+    <label>Centro / ente
+      <input name="organization" autocomplete="organization" maxlength="150" required>
+    </label>
+    <label>Come possiamo aiutarti?
+      <textarea name="message" rows="3" maxlength="2000" aria-describedby="hint" required></textarea>
+    </label>
+    <p id="hint">Descrivi il tuo flusso di lavoro senza includere dati di utenti o pazienti.</p>
+    <div id="captcha"></div>
+    <button type="submit" disabled>Invia richiesta <span aria-hidden="true">↗</span></button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </form>
+</body>
+</html>
