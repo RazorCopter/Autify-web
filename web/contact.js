@@ -16,46 +16,60 @@ function updateButton() {
 }
 
 async function setup() {
+  let config;
   try {
     const response = await fetch("./api/contact-config", { cache: "no-store" });
     if (!response.ok) throw new Error("Missing contact configuration");
-    const config = await response.json();
+    config = await response.json();
+  } catch {
+    show("Il modulo è momentaneamente indisponibile. Riprova più tardi.", "error");
+    return;
+  }
 
+  try {
     await new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-      script.onload = resolve;
-      script.onerror = reject;
+      const cleanup = () => {
+        window.clearTimeout(timeout);
+        delete window.onAutifyTurnstileLoad;
+      };
+      const fail = () => {
+        cleanup();
+        script.remove();
+        reject(new Error("Turnstile did not load"));
+      };
+      const timeout = window.setTimeout(fail, 15000);
+      window.onAutifyTurnstileLoad = () => {
+        cleanup();
+        resolve();
+      };
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onAutifyTurnstileLoad";
+      script.onerror = fail;
       document.head.append(script);
     });
 
-    turnstile.ready(() => {
-      try {
-        widget = turnstile.render("#captcha", {
-          sitekey: config.siteKey,
-          action: config.action,
-          theme: "dark",
-          size: document.querySelector("#captcha").clientWidth < 310 ? "compact" : "flexible",
-          callback(value) {
-            token = value;
-            updateButton();
-          },
-          "expired-callback"() {
-            token = "";
-            updateButton();
-          },
-          "error-callback"() {
-            token = "";
-            updateButton();
-            show("Verifica di sicurezza non disponibile. Ricarica la pagina per riprovare.", "error");
-          },
-        });
-      } catch {
-        show("Verifica di sicurezza non disponibile. Riprova più tardi.", "error");
-      }
+    widget = turnstile.render("#captcha", {
+      sitekey: config.siteKey,
+      action: config.action,
+      theme: "dark",
+      size: document.querySelector("#captcha").clientWidth < 310 ? "compact" : "flexible",
+      callback(value) {
+        token = value;
+        updateButton();
+      },
+      "expired-callback"() {
+        token = "";
+        updateButton();
+      },
+      "error-callback"(code) {
+        token = "";
+        updateButton();
+        console.warn("Turnstile widget error", code);
+        show("Verifica di sicurezza non disponibile. Ricarica la pagina per riprovare.", "error");
+      },
     });
   } catch {
-    show("Il modulo è momentaneamente indisponibile. Riprova più tardi.", "error");
+    show("Impossibile caricare il CAPTCHA. Ricarica la pagina per riprovare.", "error");
   }
 }
 
